@@ -1004,6 +1004,13 @@ impl MistralRsForServerBuilder {
     }
 }
 
+// `objc2-metal`'s `MTLCreateSystemDefaultDevice` (used by `candle-metal-kernels`)
+// requires `CoreGraphics.framework` to be linked, otherwise it silently returns NULL.
+// See: https://docs.rs/objc2-metal/0.3.2/objc2_metal/fn.MTLCreateSystemDefaultDevice.html
+#[cfg(feature = "metal")]
+#[link(name = "CoreGraphics", kind = "framework")]
+extern "C" {}
+
 // TODO: replace with best device?
 /// Initializes the device to be used for computation, optionally forcing CPU usage and setting a seed.
 fn init_device(force_cpu: bool, seed: Option<u64>) -> Result<candle_core::Device> {
